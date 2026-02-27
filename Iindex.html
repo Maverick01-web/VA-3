@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dadah Olamide — Virtual Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FAF8F4;
+    --charcoal: #1C1C1E;
+    --gold: #C9A96E;
+    --gold-light: #E8D5A3;
+    --muted: #7A7268;
+    --border: rgba(201,169,110,0.25);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    background: rgba(28,28,30,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  nav ul { list-style: none; display: flex; gap: 2.5rem; }
+
+  nav a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+
+  nav a:hover { opacity: 1; color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem 8rem;
+    position: relative;
+    z-index: 2;
+    animation: fadeSlideIn 1.2s ease forwards;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .hero-tag {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    color: var(--warm-white);
+  }
+
+  h1 em { color: var(--gold); font-style: italic; }
+
+  .hero-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.65);
+    max-width: 420px;
+    margin-bottom: 3rem;
+  }
+
+  .btn-group { display: flex; gap: 1.2rem; align-items: center; }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--charcoal);
+    border: none;
+    padding: 0.9rem 2.2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s, transform 0.3s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+  .btn-outline {
+    color: var(--cream);
+    border: 1px solid var(--border);
+    padding: 0.9rem 2.2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+    display: inline-block;
+  }
+
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 1.5s 0.3s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .avatar-container {
+    position: relative;
+    width: 270px;
+    height: 270px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 50px rgba(201,169,110,0.25);
+    z-index: 2;
+    flex-shrink: 0;
+  }
+
+  .avatar-bg { display: none; }
+  .avatar-initials { display: none; }
+
+  .avatar-label {
+    text-align: center;
+    margin-top: 2rem;
+    white-space: nowrap;
+  }
+
+  .avatar-label h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--cream);
+    letter-spacing: 0.05em;
+  }
+
+  .avatar-label p {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 0.4rem;
+  }
+
+  .deco-circle {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    animation: rotate 20s linear infinite;
+  }
+
+  .deco-circle-1 { width: 370px; height: 370px; top: 43%; left: 50%; transform: translate(-50%,-50%); }
+  .deco-circle-2 { width: 310px; height: 310px; top: 43%; left: 50%; transform: translate(-50%,-50%); animation-direction: reverse; animation-duration: 14s; }
+
+  @keyframes rotate {
+    from { transform: translate(-50%,-50%) rotate(0deg); }
+    to { transform: translate(-50%,-50%) rotate(360deg); }
+  }
+
+  .stats-bar {
+    position: absolute;
+    bottom: 3rem;
+    left: 8rem;
+    display: flex;
+    gap: 3rem;
+    animation: fadeSlideIn 1.4s 0.5s ease both;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.4rem;
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 0 auto 3rem;
+  }
+
+  /* SECTIONS */
+  section { padding: 7rem 8rem; }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+
+  .section-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+
+  .section-title em { color: var(--gold); font-style: italic; }
+
+  /* ABOUT */
+  .about {
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .about-text p {
+    font-size: 1rem;
+    line-height: 2;
+    color: rgba(245,240,232,0.7);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-text p:first-child {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    line-height: 1.6;
+    color: var(--cream);
+    font-weight: 300;
+  }
+
+  .skills-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .skill-item {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    margin: -1px 0 0 -1px;
+    transition: background 0.3s;
+  }
+
+  .skill-item:hover { background: rgba(201,169,110,0.06); }
+
+  .skill-name {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .skill-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+  /* SERVICES */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .service-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease, background 0.4s;
+    cursor: default;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover { background: rgba(201,169,110,0.05); transform: translateY(-4px); }
+  .service-card:hover::before { transform: scaleX(1); }
+
+  .service-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 300;
+    color: rgba(201,169,110,0.12);
+    position: absolute;
+    top: 1.5rem; right: 2rem;
+    line-height: 1;
+  }
+
+  .service-icon { font-size: 1.8rem; margin-bottom: 1.5rem; }
+
+  .service-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 1rem;
+  }
+
+  .service-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.55);
+    margin-bottom: 1.5rem;
+  }
+
+  .service-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .tag {
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.3);
+    padding: 0.3rem 0.7rem;
+  }
+
+  /* EXPERIENCE */
+  .experience {
+    background: rgba(255,255,255,0.02);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .timeline {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--gold) 0%, transparent 100%);
+  }
+
+  .timeline-item {
+    padding: 0 0 4rem 3rem;
+    position: relative;
+  }
+
+  .timeline-item:last-child { padding-bottom: 0; }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 6px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .timeline-year {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.7rem;
+  }
+
+  .timeline-role {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--cream);
+    margin-bottom: 0.3rem;
+  }
+
+  .timeline-company {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  .timeline-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: rgba(245,240,232,0.55);
+  }
+
+  /* TESTIMONIALS */
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  .testimonial-card {
+    border: 1px solid var(--border);
+    padding: 2.5rem;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .testimonial-card:hover { border-color: rgba(201,169,110,0.5); }
+
+  .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem;
+    font-weight: 300;
+    color: rgba(201,169,110,0.2);
+    line-height: 0.8;
+    margin-bottom: 1rem;
+  }
+
+  .testimonial-text {
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: rgba(245,240,232,0.7);
+    margin-bottom: 2rem;
+    line-height: 1.9;
+  }
+
+  .testimonial-author { display: flex; align-items: center; gap: 1rem; }
+
+  .author-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), rgba(201,169,110,0.3));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--charcoal);
+    flex-shrink: 0;
+  }
+
+  .author-name { font-size: 0.8rem; font-weight: 500; color: var(--cream); letter-spacing: 0.05em; }
+  .author-role { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+  .stars { color: var(--gold); font-size: 0.7rem; margin-bottom: 1rem; letter-spacing: 0.15em; }
+
+  /* CONTACT */
+  .contact {
+    background: linear-gradient(135deg, rgba(201,169,110,0.08) 0%, transparent 50%);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    max-width: 700px;
+    margin: 4rem auto 0;
+  }
+
+  .contact-item {
+    border: 1px solid var(--border);
+    padding: 2rem;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .contact-item:hover { border-color: rgba(201,169,110,0.5); background: rgba(201,169,110,0.05); }
+
+  .contact-icon { font-size: 1.5rem; margin-bottom: 0.8rem; }
+  .contact-type { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.4rem; }
+  .contact-value { font-size: 0.85rem; color: var(--cream); opacity: 0.8; }
+
+  .available-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(100,200,130,0.3);
+    padding: 0.6rem 1.4rem;
+    margin-bottom: 2.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #7ecfa0;
+  }
+
+  .available-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #7ecfa0;
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 8rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  footer p { font-size: 0.68rem; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; }
+  footer .logo { font-size: 1.1rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1.2rem 2rem; }
+    nav ul { gap: 1.5rem; }
+    section { padding: 5rem 2rem; }
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 8rem 2rem 3rem; }
+    .hero-right { display: none; }
+    .stats-bar { left: 2rem; bottom: 2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .services-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Dadah Olamide</div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#testimonials">Testimonials</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-left">
+    <div class="hero-tag">Virtual Assistant · Available Now</div>
+    <h1>Your Dedicated<br><em>Executive Partner</em><br>in Efficiency</h1>
+    <p class="hero-desc">I help busy entrepreneurs and executives reclaim their time by managing the details — so you can focus on what truly matters.</p>
+    <div class="btn-group">
+      <a href="#contact" class="btn-primary">Work With Me</a>
+      <a href="#services" class="btn-outline">View Services</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="deco-circle deco-circle-2"></div>
+    <div class="avatar-container">
+      <img src="IMG-20250427-WA0085 png.png" alt="Dadah Olamide" style="width:100%; height:100%; object-fit:cover; object-position:center top; display:block;">
+    </div>
+    <div class="avatar-label">
+      <h2>Dadah Olamide</h2>
+      <p>Virtual Executive Assistant</p>
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-num">1+</span>
+      <span class="stat-label">Year Experience</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">100%</span>
+      <span class="stat-label">Dedication</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">24hr</span>
+      <span class="stat-label">Response Time</span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I am a highly organized and detail-oriented Virtual Assistant with hands-on experience supporting teams and professionals across diverse tasks.</p>
+      <p>My approach is built on precision, clear communication, and a genuine commitment to making your day easier. I don't just complete tasks — I anticipate your needs and show up prepared every single time.</p>
+      <p>Whether you need comprehensive calendar management, polished client communications, or streamlined back-office operations, I bring the expertise and dedication of a seasoned professional — entirely remotely.</p>
+    </div>
+    <div class="skills-list">
+      <div class="skill-item">
+        <div class="skill-name">Communication</div>
+        <div class="skill-desc">Email management, correspondence, client relations</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Organisation</div>
+        <div class="skill-desc">Calendar, scheduling, project coordination</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Content & Social</div>
+        <div class="skill-desc">Social media, copywriting, brand voice</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Research</div>
+        <div class="skill-desc">Market research, data analysis, reporting</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Admin & Ops</div>
+        <div class="skill-desc">Data entry, CRM management, invoicing</div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-name">Tech Stack</div>
+        <div class="skill-desc">Notion, Asana, Slack, HubSpot, G-Suite</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header">
+    <div class="section-tag">What I Offer</div>
+    <h2 class="section-title">Services Built Around<br><em>Your Priorities</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon">📬</div>
+      <h3 class="service-title">Inbox & Calendar Management</h3>
+      <p class="service-desc">Your inbox, sorted and actioned. Your calendar, protected. I handle scheduling, meeting coordination, and email triage so nothing falls through the cracks.</p>
+      <div class="service-tags">
+        <span class="tag">Gmail</span>
+        <span class="tag">Outlook</span>
+        <span class="tag">Calendly</span>
+        <span class="tag">Google Calendar</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-icon">📱</div>
+      <h3 class="service-title">Social Media Management</h3>
+      <p class="service-desc">Consistent, on-brand content planning and scheduling. I craft posts, manage engagement, and keep your social presence active and professional across all platforms.</p>
+      <div class="service-tags">
+        <span class="tag">Instagram</span>
+        <span class="tag">LinkedIn</span>
+        <span class="tag">Buffer</span>
+        <span class="tag">Canva</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon">🗂️</div>
+      <h3 class="service-title">Admin & Data Operations</h3>
+      <p class="service-desc">Accurate data entry, CRM updates, report preparation, and administrative workflows. I build and maintain systems that keep your operations running smoothly.</p>
+      <div class="service-tags">
+        <span class="tag">HubSpot</span>
+        <span class="tag">Notion</span>
+        <span class="tag">Airtable</span>
+        <span class="tag">Excel</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <div class="service-icon">✍️</div>
+      <h3 class="service-title">Content & Copywriting</h3>
+      <p class="service-desc">Newsletters, blog posts, proposals, and client-facing documents written with clarity and your brand voice. I make your words work harder.</p>
+      <div class="service-tags">
+        <span class="tag">Blogs</span>
+        <span class="tag">Newsletters</span>
+        <span class="tag">Proposals</span>
+        <span class="tag">Copywriting</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <div class="service-icon">🔍</div>
+      <h3 class="service-title">Research & Reports</h3>
+      <p class="service-desc">Competitive analysis, market research, and concise summary reports delivered in the format you need — so you can make confident, informed decisions.</p>
+      <div class="service-tags">
+        <span class="tag">Market Research</span>
+        <span class="tag">Competitor Analysis</span>
+        <span class="tag">Reporting</span>
+      </div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <div class="service-icon">🤝</div>
+      <h3 class="service-title">Client & CRM Support</h3>
+      <p class="service-desc">Onboarding new clients, maintaining relationships, following up on leads, and keeping your CRM clean and up to date so no opportunity is ever lost.</p>
+      <div class="service-tags">
+        <span class="tag">Onboarding</span>
+        <span class="tag">CRM</span>
+        <span class="tag">Follow-ups</span>
+        <span class="tag">Pipeline</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="section-header">
+    <div class="section-tag">My Journey</div>
+    <h2 class="section-title">Where I've <em>Worked</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">2025 — present</div>
+      <div class="timeline-role">Administrative Assistant</div>
+      <div class="timeline-company">SMEDAN (Small and Medium Enterprises Development Agency of Nigeria) · Lagos, Nigeria</div>
+      <p class="timeline-desc">Supported a busy creative team with day-to-day administrative and operational tasks. Managed scheduling and correspondence for senior team members, handled data entry and client file organization and coordinated vendor communications — building a strong foundation in the core skills that define excellent virtual assistance.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-header">
+    <div class="section-tag">Kind Words</div>
+    <h2 class="section-title">Words From Those<br><em>I've Worked With</em></h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="stars">★ ★ ★ ★ ★</div>
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">Olamide is phenomenal. He took over our admin and inbox management and immediately had hours back in our week. Professional, proactive, and incredibly reliable.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">KO</div>
+        <div class="author-info">
+          <div class="author-name">Kemisola Oluwafemi</div>
+          <div class="author-role">Administrative Officer, SMEDAN</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★ ★ ★ ★ ★</div>
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">Working with Olamide was seamless. He is consistent, detail-oriented, and always delivers on time.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">TA</div>
+        <div class="author-info">
+          <div class="author-name">Tosin Abajo</div>
+          <div class="author-role">Assistant State Mnager, SMEDAN</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="stars">★ ★ ★ ★ ★</div>
+      <div class="quote-mark">"</div>
+      <p class="testimonial-text">What sets Olamide apart is his ability to anticipate what you need before you even ask. He handles the details so thoroughly you can trust everything is in good hands.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">BK</div>
+        <div class="author-info">
+          <div class="author-name">Bunmi Kole-Dawodu</div>
+          <div class="author-role">State Manager, SMEDAN</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="available-badge">
+    <span class="available-dot"></span>
+    Currently Available for New Clients
+  </div>
+  <div class="section-tag">Let's Work Together</div>
+  <h2 class="section-title" style="font-size:clamp(2.5rem,4vw,4rem);">Ready to Reclaim<br><em>Your Time?</em></h2>
+  <p style="margin-top:1.5rem;color:rgba(245,240,232,0.55);font-size:0.9rem;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.8;">Let's have a quick discovery call to understand your needs and see if we're a great fit. No pressure, no commitment.</p>
+  <div class="contact-grid">
+    <a href="mailto:olamidedadah@gmail.com" class="contact-item">
+  <div class="contact-icon">✉️</div>
+  <div class="contact-type">Email</div>
+  <div class="contact-value">olamidedadah@gmail.com</div>
+    <a href="#" class="contact-item">
+      <div class="contact-icon">📅</div>
+      <div class="contact-type">Book a Call</div>
+      <div class="contact-value">calendly.com/olamidedadah</div>
+    </a>
+    <a href="#" class="contact-item">
+      <div class="contact-icon">💼</div>
+      <div class="contact-type">LinkedIn</div>
+      <div class="contact-value">linkedin.com/in/olamide-dadah</div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Dadah Olamide</div>
+  <p>© 2025 Dadah Olamide · Virtual Executive Assistant</p>
+  <p>Available Mon–Fri · GMT+1</p>
+</footer>
+
+</body>
+</html>
